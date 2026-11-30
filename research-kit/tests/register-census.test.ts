@@ -151,10 +151,12 @@ const ARGO_PIN: Record<string, number> = {
 
 describe.skipIf(!NOLAND.repo)('the register census, on the real decks', () => {
   announceSkip('register-census.test.ts', 'the pinned Argo residue and the clean sample');
-  const repo = NOLAND.repo!;
+  // Vitest 5 still runs a skipped suite's body while collecting, so nothing
+  // here may assume the sibling repo exists.
+  const repo = NOLAND.repo ?? '';
   const argo = join(repo, 'src', 'components', 'argo');
   const cd = join(repo, 'src', 'pages', 'commercial-diligence.astro');
-  assertUsable([argo, cd]);
+  if (NOLAND.repo) assertUsable([argo, cd]);
 
   it('reads Project Argo at exactly its pinned counts', () => {
     const out = census(run(argo));
